@@ -85,20 +85,43 @@ cc_defaults {
 }
 
 //
-// wificond daemon.
+// wificond Wave 2 Full Rust library & daemon (SM8735 NEON + HW CRC32C, zero SVE/SVE2).
 //
-cc_binary {
+rust_library_rlib {
+    name: "libwificond_rs",
+    defaults: ["yasvara_hw_rust_defaults"],
+    crate_name: "wificond_rs",
+    edition: "2021",
+    srcs: ["rust/src/lib.rs"],
+    rustlibs: [
+        "libbinder_rs",
+        "liblibc",
+    ],
+}
+
+rust_binary {
     name: "wificond",
     system_ext_specific: true,
-    defaults: [
-        "wificond_default_libs",
-    ],
+    defaults: ["yasvara_hw_rust_defaults"],
+    crate_name: "wificond",
+    edition: "2021",
+    srcs: ["rust/src/main.rs"],
     init_rc: ["wificond.rc"],
-    srcs: [
-        "main.cpp",
-        "wifi_keystore_hal_connector.cpp",
+    rustlibs: [
+        "libwificond_rs",
     ],
     required: ["wificond_compat_symlink_module"],
+}
+
+rust_test_host {
+    name: "wificond_rs_test",
+    crate_name: "wificond_rs_test",
+    edition: "2021",
+    srcs: ["rust/src/lib.rs"],
+    rustlibs: [
+        "liblibc",
+    ],
+    test_suites: ["general-tests"],
 }
 
 // Create symlink /system/bin/wificond -> /system/system_ext/bin/wificond
